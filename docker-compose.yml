@@ -1,8 +1,8 @@
 services:
   slow-io:
     build:
-      context: .
-      dockerfile: slow-io/Dockerfile
+      context: ./app/slow-io
+      dockerfile: Dockerfile
     image: slow-io:local
     container_name: slow-io
     environment:
@@ -23,8 +23,8 @@ services:
 
   java-reactor:
     build:
-      context: .
-      dockerfile: reactive/java-reactor/Dockerfile
+      context: ./app/reactive/java-reactor
+      dockerfile: Dockerfile
     image: java-reactor:local
     container_name: java-reactor
     environment:
@@ -52,8 +52,8 @@ services:
 
   kotlin-flow:
     build:
-      context: .
-      dockerfile: reactive/kotlin-flow/Dockerfile
+      context: ./app/reactive/kotlin-flow
+      dockerfile: Dockerfile
     image: kotlin-flow:local
     container_name: kotlin-flow
     environment:
@@ -82,8 +82,8 @@ services:
 
   go-rxgo:
     build:
-      context: .
-      dockerfile: reactive/go-rxgo/Dockerfile
+      context: ./app/reactive/go-rxgo
+      dockerfile: Dockerfile
     image: go-rxgo:local
     container_name: go-rxgo
     environment:
@@ -112,7 +112,7 @@ services:
 
   python-rxpy:
     build:
-      context: ./reactive/python-rxpy
+      context: ./app/reactive/python-rxpy
     image: python-rxpy:local
     container_name: python-rxpy
     environment:
@@ -141,8 +141,8 @@ services:
 
   java-imperative:
     build:
-      context: .
-      dockerfile: imperative/java-imperative/Dockerfile
+      context: ./app/imperative/java-imperative
+      dockerfile: Dockerfile
     image: java-imperative:local
     container_name: java-imperative
     environment:
@@ -170,8 +170,8 @@ services:
 
   kotlin-imperative:
     build:
-      context: .
-      dockerfile: imperative/kotlin-imperative/Dockerfile
+      context: ./app/imperative/kotlin-imperative
+      dockerfile: Dockerfile
     image: kotlin-imperative:local
     container_name: kotlin-imperative
     environment:
@@ -199,8 +199,8 @@ services:
 
   go-imperative:
     build:
-      context: .
-      dockerfile: imperative/go-imperative/Dockerfile
+      context: ./app/imperative/go-imperative
+      dockerfile: Dockerfile
     image: go-imperative:local
     container_name: go-imperative
     environment:
@@ -228,7 +228,7 @@ services:
 
   python-imperative:
     build:
-      context: ./imperative/python-imperative
+      context: ./app/imperative/python-imperative
     image: python-imperative:local
     container_name: python-imperative
     environment:

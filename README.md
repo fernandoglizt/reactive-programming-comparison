@@ -1,172 +1,193 @@
-# Estudo Comparativo de Ferramentas de Programação Reativa
+# Programação Reativa: Um Estudo Comparativo de Ferramentas e Linguagens
 
-**⚠️ Atenção: Este projeto está em andamento (Work in Progress).**
+Este repositório contém o código-fonte e os scripts utilizados no artigo **"Programação Reativa: Um Estudo Comparativo de Ferramentas e Linguagens"**, que realiza uma análise comparativa de ferramentas de programação reativa em diferentes linguagens, avaliando desempenho, uso de recursos e complexidade de desenvolvimento.
 
-## Sobre o Projeto
+## 🔬 Tecnologias Analisadas
 
-Este repositório contém o código-fonte e os materiais de apoio para um estudo prático e comparativo entre diferentes ferramentas e linguagens de programação reativa.
-
-O objetivo é analisar e comparar o desempenho, o uso de recursos (CPU e memória) e a complexidade de desenvolvimento de microserviços equivalentes, implementados com cada uma das tecnologias listadas abaixo. Conforme descrito no artigo de referência, cada serviço é submetido a testes de carga para avaliar métricas como throughput e latência sob alta concorrência.
-
-## Tecnologias Analisadas
-
+### Implementações Reativas
 - **Java**: Project Reactor (Spring WebFlux)
 - **Kotlin**: Coroutines + Flow (Spring WebFlux)
 - **Go**: RxGo
 - **Python**: RxPY
 
-## Ambiente de Execução
+### Implementações Imperativas (baseline de comparação)
+- **Java**: Virtual Threads (Spring Boot)
+- **Kotlin**: Coroutines (Spring Boot)
+- **Go**: Goroutines
+- **Python**: asyncio
 
-Os experimentos e testes de carga são executados localmente com Docker Compose (para desenvolvimento) e na Google Cloud Platform (GCP), utilizando o **Cloud Run** para hospedar cada microserviço de forma independente e escalável.
+Cada implementação consiste em um microserviço equivalente que processa eventos em lote, realiza chamadas HTTP assíncronas a um serviço downstream e retorna métricas de desempenho.
 
-> **Nota:** As instruções completas de build/deploy serão finalizadas ao término do estudo (WIP).
+## 🏗️ Estrutura do Repositório
 
-## Estrutura do Repositório (WIP)
+```
+reactive-programming-comparison/
+├── app/                          # Código-fonte das aplicações
+│   ├── reactive/                 # Implementações reativas
+│   ├── imperative/              # Implementações imperativas
+│   └── slow-io/                 # Simulador de I/O (serviço downstream)
+│
+├── run/                         # Scripts de execução e testes
+│   ├── local/                   # Testes locais com Docker Compose
+│   └── gcp/                     # Deployment e testes no Cloud Run
+│
+├── results/                     # Resultados dos testes de carga
+│   └── TIMESTAMP/
+│       ├── *.json               # Resultados individuais (K6)
+│       ├── REPORT.txt           # Análise comparativa completa
+│       └── summary.csv          # Dados tabulares
+│
+└── docker-compose.yml           # Orquestração local dos serviços
+```
 
-- Instruções para build e execução local via Docker.
-- Roteiro para implantação no Cloud Run.
-- Scripts para geração de carga e coleta de métricas.
+## 🚀 Reproduzindo os Experimentos
 
----
+### Pré-requisitos
 
-## ✅ Regras de Paridade (Optimization Parity Checklist)
+- **Docker** e **Docker Compose**
+- **K6** - Ferramenta de testes de carga ([instalação](https://k6.io/docs/getting-started/installation/))
+- **Python 3.11+** - Para análise de resultados (opcional)
+- **Google Cloud SDK** - Para testes no GCP (opcional)
 
-Para garantir um comparativo **justo** entre as linguagens/tecnologias, adotamos um conjunto de regras transversais. **Qualquer otimização aplicada a uma tecnologia precisa ter equivalente nas demais**.
+### Testes Locais
 
-### 1) Contrato e Semântica do Pipeline
+#### 1. Subir os Serviços
 
-- [ ] Mesmo **pipeline lógico** em todos os serviços: `range → map → filter → batch (lotes) → chamadas HTTP externas → reduce/fold (métricas)`.
-- [ ] **Batch real** em todas as linguagens:
-  - Reactor: `buffer(batch)` → listas de tamanho `batch`;
-  - Kotlin Flow: operador `chunkedFlow(batch)` customizado (não confundir com `buffer(n)` de canal);
-  - Go/Python: agregação explícita antes de disparar chamadas.
-- [ ] **Sem desserializar o corpo** do downstream quando não é usado:
-  - Validar apenas `status 2xx` e **descartar** o corpo (ex.: `exchangeToMono(...).thenReturn(status)` / `awaitExchange { ...; releaseBody() }` / `io.Copy(io.Discard, resp.Body)` / `resp.release()`).
-- [ ] **Retries equivalentes**:
-  - Mesma contagem por falha (`RETRY_ATTEMPTS`) e **mesmo backoff** (ex.: exponencial com limite de 300 ms);
-  - Mesma política para timeout/5xx.
+```bash
+# Iniciar todos os serviços (8 implementações + slow-io)
+docker-compose up -d
 
-### 2) Cliente HTTP e Pool de Conexões
+# Verificar status
+docker-compose ps
+```
 
-- [ ] **Keep-alive** habilitado e **limite de conexões por host** equivalente.
-- [ ] **Timeouts equivalentes** em todas as stacks:
-  - `CONNECT_TIMEOUT`, `RESPONSE/READ_TIMEOUT` e `WRITE_TIMEOUT`;
-  - Em Netty (WebFlux): `ReadTimeoutHandler` e `WriteTimeoutHandler` adicionados no pipeline.
-- [ ] **Descartar corpo** para reduzir overhead (ver item anterior).
-- [ ] Cabeçalhos e comportamento idênticos (ex.: sem compressão seletiva em apenas uma linguagem).
+#### 2. Executar Testes de Carga
 
-### 3) Concorrência e Execução
+```bash
+# Executar todos os testes (8 serviços × 5 cenários)
+cd run/local
+./run-local-tests.sh
 
-- [ ] **Controle de concorrência em dois níveis (quando pertinente)**:
-  - **Por lote** (quantos lotes avançam simultaneamente) e **por item** (quantas chamadas simultâneas por lote);
-  - Variáveis padronizadas:
-    - `BATCH_CONCURRENCY` (default: 4)
-    - `ITEM_CONCURRENCY` (default: 64)
-- [ ] **Limite global de inflight** equivalente entre serviços.
-- [ ] **Trabalho de CPU leve** (map/filter) **fora do event-loop**:
-  - Kotlin: `flowOn(Dispatchers.Default)` para etapas CPU leves;
-  - Reactor: manter no event-loop; só usar `boundedElastic` se simular I/O bloqueante local.
-- [ ] Evitar **materializar coleções grandes**:
-  - Preferir `reduce/fold` para contadores em vez de `collectList/toList`.
+# Ou executar testes específicos
+./run-local-tests.sh --scenario small
+./run-local-tests.sh --service java-reactor
+./run-local-tests.sh --scenario medium --service kotlin-flow
+```
 
-### 4) Ambiente e Recursos
+Os resultados serão salvos em `./results/local_TIMESTAMP/` com análise comparativa automática.
 
-- [ ] **Mesmos limites** de CPU e memória por contêiner (ex.: 1 vCPU, 512 MiB).
-- [ ] **Mesmo conjunto de CPUs** (cpuset) quando local, para isolar ruído.
-- [ ] **Warm-up** padronizado (ex.: 30–60 s) antes da medição para estabilizar JIT/GC/loop.
-- [ ] **Nível de logs mínimo** durante os testes (apenas resumo por requisição/etapa).
+#### 3. Analisar Resultados
 
-### 5) Carga e Metodologia
+```bash
+# Processar resultados manualmente (opcional)
+pip install -r run/analysis/requirements.txt
+python3 run/analysis/process-results.py ./results/local_TIMESTAMP/
+```
 
-- [ ] Workload **fechado por taxa (RPS)** além de testes por VUs, para mitigar “coordinated omission”.
-- [ ] **Cenários base** padronizados:
-  - `io_delay_ms ∈ {10, 50, 200}` (baixa, média e alta latência do serviço externo);
-  - `batch ∈ {50, 100, 500}`;
-  - Rampas de taxa/concorrência idênticas entre serviços.
-- [ ] **Jitter** controlado no serviço externo (`slow-io`) para variação realista e comparável.
+### Testes no Cloud Run (GCP)
 
-### 6) Métricas e Coleta
+Para executar os testes no Google Cloud Platform, replicando o ambiente de produção usado no artigo:
 
-- [ ] Métricas por cenário:
-  - **Throughput efetivo** (req/s e eventos/s);
-  - **Latências** p50/p95/p99;
-  - **Erros** (timeouts/5xx);
-  - **CPU% e RSS** médios/máximos por serviço.
-- [ ] **2–3 repetições** por cenário; reportar **média** e **desvio**.
-- [ ] Outputs dos clientes de carga e logs dos serviços salvos em arquivos (JSON/CSV/Parquet) para reprodutibilidade.
+```bash
+# Setup inicial (configurar projeto, APIs, registry)
+./run/gcp/setup-gcp.sh
 
----
+# Build e push das imagens
+./run/gcp/build-and-push.sh
 
-## 🔧 Parâmetros e Variáveis de Ambiente (padrão)
+# Deploy dos serviços
+./run/gcp/deploy.sh
 
-> Cada serviço expõe variáveis equivalentes. Ajuste por cenário, mantendo paridade.
+# Executar testes de carga
+./run/gcp/run-load-tests.sh
+```
 
-| Variável | Descrição | Default |
-|---|---|---|
-| `PORT` | Porta do serviço | por projeto |
-| `MAX_COUNT` | Limite de itens por requisição | `200000` |
-| `BATCH_CONCURRENCY` | Lotes processados em paralelo | `4` |
-| `ITEM_CONCURRENCY` | Itens (chamadas externas) por lote em paralelo | `64` |
-| `DOWNSTREAM_TIMEOUT_MS` | Timeout por requisição ao serviço externo | `2000` |
-| `RETRY_ATTEMPTS` | Tentativas adicionais em falha | `1` |
-| `LOG_LEVEL` | Nível de log | `INFO` |
+Consulte [`run/gcp/README.md`](run/gcp/README.md) para documentação completa.
 
-**Payload padrão (`POST /process`):**
+## 📊 Cenários de Teste
+
+Os experimentos utilizam 5 cenários de carga progressiva:
+
+| Cenário | Eventos | Batch Size | Delay (ms) | Descrição |
+|---------|---------|------------|------------|-----------|
+| small   | 100     | 10         | 50         | Carga baixa |
+| medium  | 250     | 25         | 50         | Carga média |
+| large   | 500     | 50         | 30         | Carga alta |
+| xlarge  | 1000    | 100        | 20         | Carga muito alta |
+| xxlarge | 2000    | 200        | 10         | Carga extrema |
+
+Cada cenário é executado com rampa de carga gradual (warm-up, sustentação, pico, cool-down) para avaliar o comportamento das implementações sob diferentes níveis de concorrência.
+
+## 📈 Interpretando os Resultados
+
+Após executar os testes, três tipos de saída estarão disponíveis:
+
+### 1. Arquivos JSON Individuais
+Cada teste gera um arquivo `{service}_{scenario}.json` com dados brutos do K6, incluindo:
+- Métricas HTTP (latências p50/p95/p99, throughput, taxa de erro)
+- Métricas customizadas (duração de processamento, eventos/segundo)
+
+### 2. Relatório Comparativo (`REPORT.txt`)
+Análise automática consolidada contendo:
+- **Comparação Intra-linguagem**: Reativo vs Imperativo para cada linguagem
+- **Comparação Inter-frameworks**: Ranking entre todas as implementações reativas
+- **Comparação Inter-imperativas**: Ranking entre todas as implementações imperativas
+- **Ranking Geral**: Classificação completa de todas as 8 implementações
+
+### 3. Dados Tabulares (`summary.csv`)
+Planilha com todas as métricas agregadas por serviço e cenário, útil para:
+- Análise estatística adicional
+- Geração de gráficos customizados
+- Importação em ferramentas de visualização
+
+### Métricas Principais
+
+- **Latência (p50/p95/p99)**: Tempo de resposta das requisições HTTP
+- **Processing Duration**: Tempo interno de processamento de eventos
+- **Throughput**: Eventos processados por segundo
+- **Error Rate**: Taxa de falhas (timeouts, erros HTTP)
+- **Uso de CPU/Memória**: Disponível via Cloud Monitoring (GCP) ou Docker stats (local)
+
+## ⚙️ Configuração dos Serviços
+
+Todas as implementações expõem os mesmos parâmetros via variáveis de ambiente:
+
+| Variável | Descrição | Padrão |
+|----------|-----------|--------|
+| `PORT` | Porta do serviço | Específico por serviço |
+| `MAX_COUNT` | Limite máximo de eventos por requisição | 200000 |
+| `BATCH_CONCURRENCY` | Lotes processados em paralelo | 4 |
+| `ITEM_CONCURRENCY` | Chamadas HTTP simultâneas por lote | 64 |
+| `DOWNSTREAM_TIMEOUT_MS` | Timeout para chamadas externas | 2000 |
+| `RETRY_ATTEMPTS` | Tentativas em caso de falha | 1 |
+| `LOG_LEVEL` | Nível de log | INFO |
+
+**Payload de exemplo** para `POST /process`:
 ```json
 {
-  "count": 10000,
+  "count": 1000,
   "batch": 100,
   "io_delay_ms": 50,
   "downstream_url": "http://slow-io:8080/slow"
 }
 ```
 
----
+## 🔬 Metodologia de Comparação
 
-## 🧪 Cenários de Teste Sugeridos
+Para garantir um comparativo justo, todas as implementações seguem os mesmos princípios:
 
-1. **Cenário Principal (baseline)**
-   - `io_delay_ms=50`, `batch=100`
-   - Rampas de taxa: 200 → 400 → 800 rps (2–3 min por degrau)
-   - Warm-up: 60 s
+1. **Pipeline equivalente**: range → map → filter → batch → HTTP calls → reduce
+2. **Mesma lógica de negócio**: Processamento de eventos em lote com chamadas assíncronas
+3. **Configuração padronizada**: Mesmos limites de recursos (1 vCPU, 512 MB no GCP)
+4. **Mesmos cenários de teste**: Cargas idênticas aplicadas a todos os serviços
+5. **Ambiente controlado**: Cloud Run fully managed para isolar variações de infraestrutura
 
-2. **Variação de Latência**
-   - `io_delay_ms ∈ {10, 200}`
-   - Demais parâmetros iguais ao baseline
+## 📖 Documentação Adicional
 
-3. **Variação de Batch**
-   - `batch ∈ {50, 500}`
-   - `io_delay_ms=50`
+- [`run/local/`](run/local/) - Scripts e cenários para testes locais
+- [`run/gcp/README.md`](run/gcp/README.md) - Guia completo de deployment no GCP
+- [`run/README.md`](run/README.md) - Visão geral dos scripts de execução
 
-> Em todos os cenários: repetir 2–3 vezes, coletar p50/p95/p99, throughput, erros, CPU, RSS.
+## 🔗 Referências
 
----
-
-## 🔁 Reprodutibilidade
-
-- **Versões congeladas** no apêndice (WIP): JDK/Temurin, Kotlin, Spring Boot, Reactor, RxGo, Go, Python, RxPY, aiohttp, k6/wrk.
-- **Dockerfiles** e **compose** com limites declarados de CPU/memória.
-- **Scripts** de carga com parâmetros via ENV (WIP) e export de resultados em JSON.
-- **ETL** simples (WIP) para consolidar resultados em CSV/Parquet e gerar gráficos.
-
----
-
-## ⚠️ Observações Importantes
-
-- As otimizações implementadas seguem o **Optimization Parity Checklist**. Caso alguma tecnologia receba uma otimização **sem equivalente** nas demais, essa alteração deve ser:
-  1) Revertida, **ou**
-  2) Replicada nas outras stacks, **ou**
-  3) Explicitamente documentada como **fora do budget** e **excluída** da comparação principal.
-
-- O **serviço `slow-io`** é a única dependência externa usada para simular I/O bloqueante com latência controlada. O teste busca comparar **o manejo de espera/concorrência** de cada stack, e não a eficiência de parsing/serialização de payloads.
-
----
-
-## Roadmap (WIP)
-
-- [ ] Consolidar scripts de carga (k6/wrk) e ETL de métricas.
-- [ ] Publicar guias de execução local e no Cloud Run.
-- [ ] Incluir gráficos comparativos e relatório final.
-- [ ] Adicionar apêndice de versões/flags/commits usados.
-
----
+Este código implementa os experimentos descritos no artigo científico publicado. Os resultados completos, análise detalhada e discussão estão disponíveis no artigo.
