@@ -1,0 +1,45 @@
+╔════════════════════════════════════════════════════════════════╗
+║              CLOUD MONITORING METRICS ANALYSIS                ║
+╚════════════════════════════════════════════════════════════════╝
+
+📅 Analysis Date: 2025-10-13 20:09:55
+📂 Metrics Directory: ./metrics/20251013_200537
+
+🖥️  CPU UTILIZATION ANALYSIS
+================================================================================
+
+🧠 MEMORY UTILIZATION ANALYSIS
+================================================================================
+
+⏱️  LATENCY ANALYSIS
+================================================================================
+
+📊 REQUEST ANALYSIS
+================================================================================
+  🥇 slow-io              | Total:   214751 | Mean/Sample: 5804.08
+  🥈 java-reactor         | Total:      971 | Mean/Sample:  37.35
+  🥉 kotlin-flow          | Total:      942 | Mean/Sample:  36.23
+  4º kotlin-imperative    | Total:      654 | Mean/Sample:  65.40
+  5º java-imperative      | Total:      597 | Mean/Sample:  37.31
+  6º go-imperative        | Total:      413 | Mean/Sample:  82.60
+  7º python-rxpy          | Total:      248 | Mean/Sample:  11.81
+  8º go-rxgo              | Total:      184 | Mean/Sample:   8.00
+
+📋 SERVICE AVAILABILITY SUMMARY
+================================================================================
+  ⚠️ java-reactor         | 1/4 metrics available
+  ⚠️ java-imperative      | 1/4 metrics available
+  ⚠️ kotlin-flow          | 1/4 metrics available
+  ⚠️ kotlin-imperative    | 1/4 metrics available
+  ⚠️ go-rxgo              | 1/4 metrics available
+  ⚠️ go-imperative        | 1/4 metrics available
+  ⚠️ python-rxpy          | 1/4 metrics available
+  ❌ python-imperative    | 0/4 metrics available
+  ⚠️ slow-io              | 1/4 metrics available
+
+💡 INTERPRETATION NOTES
+================================================================================
+• CPU/Memory: Lower values indicate better resource efficiency
+• Latency: Lower values indicate better response times
+• Requests: Higher values indicate more traffic/load
+• Services with fewer available metrics may have had limited activity
