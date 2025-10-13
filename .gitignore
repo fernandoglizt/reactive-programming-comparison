@@ -84,5 +84,24 @@ hs_err_pid*
 replay_pid*
 
 # Go specific binaries
-reactive/go-rxgo/go-rxgo
-slow-io/slow-io
+app/reactive/go-rxgo/go-rxgo
+app/slow-io/slow-io
+
+# Documentation and articles
+docs/
+
+# Local test results and metrics
+metrics/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+venv/
+ENV/
+env/
