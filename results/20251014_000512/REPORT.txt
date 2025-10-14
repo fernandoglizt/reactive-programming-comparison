@@ -1,0 +1,177 @@
+
+================================================================================
+  REACTIVE PROGRAMMING COMPARISON - ANALYSIS REPORT
+================================================================================
+
+1️⃣  INTRA-LANGUAGE COMPARISON (Reactive vs Imperative)
+--------------------------------------------------------------------------------
+
+📊 JAVA: java-reactor vs java-imperative
+  large     : java-reactor          1738.3ms | java-imperative      20817.8ms | 🏆 java-reactor (91.6%)
+  medium    : java-reactor          1337.7ms | java-imperative      21682.8ms | 🏆 java-reactor (93.8%)
+  small     : java-reactor           927.7ms | java-imperative      13222.7ms | 🏆 java-reactor (93.0%)
+  xlarge    : java-reactor         11631.5ms | java-imperative      22032.4ms | 🏆 java-reactor (47.2%)
+  xxlarge   : java-reactor         15071.4ms | java-imperative      22006.5ms | 🏆 java-reactor (31.5%)
+
+📊 KOTLIN: kotlin-flow vs kotlin-imperative
+  large     : kotlin-flow           1550.0ms | kotlin-imperative    28357.7ms | 🏆 kotlin-flow (94.5%)
+  medium    : kotlin-flow           1345.9ms | kotlin-imperative    15993.0ms | 🏆 kotlin-flow (91.6%)
+  small     : kotlin-flow            971.7ms | kotlin-imperative     6306.2ms | 🏆 kotlin-flow (84.6%)
+  xlarge    : kotlin-flow           3088.4ms | kotlin-imperative    50206.6ms | 🏆 kotlin-flow (93.8%)
+  xxlarge   : kotlin-flow          10531.6ms | kotlin-imperative    52773.8ms | 🏆 kotlin-flow (80.0%)
+
+📊 GO: go-rxgo vs go-imperative
+  large     : go-rxgo              41347.2ms | go-imperative        16602.1ms | 🏆 go-imperative (149.0%)
+  medium    : go-rxgo              41256.8ms | go-imperative         8476.3ms | 🏆 go-imperative (386.7%)
+  small     : go-rxgo              37316.2ms | go-imperative         4405.2ms | 🏆 go-imperative (747.1%)
+  xlarge    : go-rxgo              41404.6ms | go-imperative        32819.7ms | 🏆 go-imperative (26.2%)
+  xxlarge   : go-rxgo              41448.5ms | go-imperative        64922.1ms | 🏆 go-rxgo (36.2%)
+
+📊 PYTHON: python-rxpy vs python-imperative
+  large     : python-rxpy          54575.0ms | python-imperative    93382.0ms | 🏆 python-rxpy (41.6%)
+  medium    : python-rxpy          50934.0ms | python-imperative    50199.2ms | ✓ python-imperative (1.5%)
+  small     : python-rxpy          19461.2ms | python-imperative    12575.6ms | 🏆 python-imperative (54.8%)
+  xlarge    : python-rxpy          146069.2ms | python-imperative    47004.9ms | 🏆 python-imperative (210.8%)
+  xxlarge   : python-rxpy          177902.3ms | python-imperative    102303.6ms | 🏆 python-imperative (73.9%)
+
+
+2️⃣  INTER-REACTIVE COMPARISON (Reactive frameworks)
+--------------------------------------------------------------------------------
+
+📈 Scenario: large
+  🥇 kotlin-flow          | P95:  1550.0ms | Mean:   951.4ms | Throughput:  730.6 ev/s
+  🥈 java-reactor         | P95:  1738.3ms | Mean:  1032.8ms | Throughput:  691.4 ev/s
+  🥉 go-rxgo              | P95: 41347.2ms | Mean: 37006.4ms | Throughput:   26.2 ev/s
+  4º python-rxpy          | P95: 54575.0ms | Mean: 27859.4ms | Throughput:   27.1 ev/s
+
+📈 Scenario: medium
+  🥇 java-reactor         | P95:  1337.7ms | Mean:   811.6ms | Throughput:  444.6 ev/s
+  🥈 kotlin-flow          | P95:  1345.9ms | Mean:   824.6ms | Throughput:  448.6 ev/s
+  🥉 go-rxgo              | P95: 41256.8ms | Mean: 31504.3ms | Throughput:   27.8 ev/s
+  4º python-rxpy          | P95: 50934.0ms | Mean: 22915.7ms | Throughput:   18.8 ev/s
+
+📈 Scenario: small
+  🥇 java-reactor         | P95:   927.7ms | Mean:   506.0ms | Throughput:  364.5 ev/s
+  🥈 kotlin-flow          | P95:   971.7ms | Mean:   519.3ms | Throughput:  360.6 ev/s
+  🥉 python-rxpy          | P95: 19461.2ms | Mean:  8512.8ms | Throughput:   19.2 ev/s
+  4º go-rxgo              | P95: 37316.2ms | Mean: 16314.3ms | Throughput:   26.0 ev/s
+
+📈 Scenario: xlarge
+  🥇 kotlin-flow          | P95:  3088.4ms | Mean:  1890.6ms | Throughput:  889.1 ev/s
+  🥈 java-reactor         | P95: 11631.5ms | Mean:  2549.9ms | Throughput:  785.8 ev/s
+  🥉 go-rxgo              | P95: 41404.6ms | Mean: 39379.4ms | Throughput:   33.2 ev/s
+  4º python-rxpy          | P95: 146069.2ms | Mean: 50552.5ms | Throughput:   63.2 ev/s
+
+📈 Scenario: xxlarge
+  🥇 kotlin-flow          | P95: 10531.6ms | Mean:  3489.8ms | Throughput:  975.2 ev/s
+  🥈 java-reactor         | P95: 15071.4ms | Mean:  5223.1ms | Throughput:  612.2 ev/s
+  🥉 go-rxgo              | P95: 41448.5ms | Mean: 40462.8ms | Throughput:   53.1 ev/s
+  4º python-rxpy          | P95: 177902.3ms | Mean: 97824.2ms | Throughput:   58.3 ev/s
+
+
+3️⃣  INTER-IMPERATIVE COMPARISON (Imperative implementations)
+--------------------------------------------------------------------------------
+
+📈 Scenario: large
+  🥇 go-imperative        | P95: 16602.1ms | Mean: 15856.2ms | Throughput:   38.9 ev/s
+  🥈 java-imperative      | P95: 20817.8ms | Mean: 14033.4ms | Throughput:   81.8 ev/s
+  🥉 kotlin-imperative    | P95: 28357.7ms | Mean: 10565.3ms | Throughput:  114.9 ev/s
+  4º python-imperative    | P95: 93382.0ms | Mean: 30375.2ms | Throughput:   42.2 ev/s
+
+📈 Scenario: medium
+  🥇 go-imperative        | P95:  8476.3ms | Mean:  7976.7ms | Throughput:   40.9 ev/s
+  🥈 kotlin-imperative    | P95: 15993.0ms | Mean:  5095.2ms | Throughput:  151.8 ev/s
+  🥉 java-imperative      | P95: 21682.8ms | Mean: 12193.4ms | Throughput:   47.2 ev/s
+  4º python-imperative    | P95: 50199.2ms | Mean: 17510.7ms | Throughput:   31.4 ev/s
+
+📈 Scenario: small
+  🥇 go-imperative        | P95:  4405.2ms | Mean:  3918.9ms | Throughput:   44.2 ev/s
+  🥈 kotlin-imperative    | P95:  6306.2ms | Mean:  2074.4ms | Throughput:  214.8 ev/s
+  🥉 python-imperative    | P95: 12575.6ms | Mean:  9675.7ms | Throughput:   39.8 ev/s
+  4º java-imperative      | P95: 13222.7ms | Mean:  3924.1ms | Throughput:  159.3 ev/s
+
+📈 Scenario: xlarge
+  🥇 java-imperative      | P95: 22032.4ms | Mean: 17238.9ms | Throughput:  161.8 ev/s
+  🥈 go-imperative        | P95: 32819.7ms | Mean: 31133.3ms | Throughput:   40.7 ev/s
+  🥉 python-imperative    | P95: 47004.9ms | Mean: 29603.5ms | Throughput:   56.9 ev/s
+  4º kotlin-imperative    | P95: 50206.6ms | Mean: 19206.4ms | Throughput:  111.6 ev/s
+
+📈 Scenario: xxlarge
+  🥇 java-imperative      | P95: 22006.5ms | Mean: 15863.4ms | Throughput:  215.3 ev/s
+  🥈 kotlin-imperative    | P95: 52773.8ms | Mean: 36734.6ms | Throughput:   96.3 ev/s
+  🥉 go-imperative        | P95: 64922.1ms | Mean: 61044.8ms | Throughput:   42.0 ev/s
+  4º python-imperative    | P95: 102303.6ms | Mean: 54023.5ms | Throughput:   58.3 ev/s
+
+
+4️⃣  OVERALL COMPARISON (All 8 services)
+--------------------------------------------------------------------------------
+
+📈 Scenario: large
+  🥇 🔄 kotlin-flow          | P95:  1550.0ms | Error: 0.00% | Throughput:  730.6 ev/s
+  🥈 🔄 java-reactor         | P95:  1738.3ms | Error: 0.00% | Throughput:  691.4 ev/s
+  🥉 ⚙️  go-imperative        | P95: 16602.1ms | Error: 0.00% | Throughput:   38.9 ev/s
+  4º ⚙️  java-imperative      | P95: 20817.8ms | Error: 87.65% | Throughput:   81.8 ev/s
+  5º ⚙️  kotlin-imperative    | P95: 28357.7ms | Error: 0.00% | Throughput:  114.9 ev/s
+  6º 🔄 go-rxgo              | P95: 41347.2ms | Error: 0.00% | Throughput:   26.2 ev/s
+  7º 🔄 python-rxpy          | P95: 54575.0ms | Error: 0.00% | Throughput:   27.1 ev/s
+  8º ⚙️  python-imperative    | P95: 93382.0ms | Error: 0.00% | Throughput:   42.2 ev/s
+
+📈 Scenario: medium
+  🥇 🔄 java-reactor         | P95:  1337.7ms | Error: 0.00% | Throughput:  444.6 ev/s
+  🥈 🔄 kotlin-flow          | P95:  1345.9ms | Error: 0.00% | Throughput:  448.6 ev/s
+  🥉 ⚙️  go-imperative        | P95:  8476.3ms | Error: 0.00% | Throughput:   40.9 ev/s
+  4º ⚙️  kotlin-imperative    | P95: 15993.0ms | Error: 0.00% | Throughput:  151.8 ev/s
+  5º ⚙️  java-imperative      | P95: 21682.8ms | Error: 39.01% | Throughput:   47.2 ev/s
+  6º 🔄 go-rxgo              | P95: 41256.8ms | Error: 0.00% | Throughput:   27.8 ev/s
+  7º ⚙️  python-imperative    | P95: 50199.2ms | Error: 0.00% | Throughput:   31.4 ev/s
+  8º 🔄 python-rxpy          | P95: 50934.0ms | Error: 0.00% | Throughput:   18.8 ev/s
+
+📈 Scenario: small
+  🥇 🔄 java-reactor         | P95:   927.7ms | Error: 0.00% | Throughput:  364.5 ev/s
+  🥈 🔄 kotlin-flow          | P95:   971.7ms | Error: 0.00% | Throughput:  360.6 ev/s
+  🥉 ⚙️  go-imperative        | P95:  4405.2ms | Error: 0.00% | Throughput:   44.2 ev/s
+  4º ⚙️  kotlin-imperative    | P95:  6306.2ms | Error: 0.00% | Throughput:  214.8 ev/s
+  5º ⚙️  python-imperative    | P95: 12575.6ms | Error: 0.00% | Throughput:   39.8 ev/s
+  6º ⚙️  java-imperative      | P95: 13222.7ms | Error: 3.21% | Throughput:  159.3 ev/s
+  7º 🔄 python-rxpy          | P95: 19461.2ms | Error: 0.00% | Throughput:   19.2 ev/s
+  8º 🔄 go-rxgo              | P95: 37316.2ms | Error: 0.00% | Throughput:   26.0 ev/s
+
+📈 Scenario: xlarge
+  🥇 🔄 kotlin-flow          | P95:  3088.4ms | Error: 0.00% | Throughput:  889.1 ev/s
+  🥈 🔄 java-reactor         | P95: 11631.5ms | Error: 0.00% | Throughput:  785.8 ev/s
+  🥉 ⚙️  java-imperative      | P95: 22032.4ms | Error: 94.07% | Throughput:  161.8 ev/s
+  4º ⚙️  go-imperative        | P95: 32819.7ms | Error: 0.00% | Throughput:   40.7 ev/s
+  5º 🔄 go-rxgo              | P95: 41404.6ms | Error: 0.00% | Throughput:   33.2 ev/s
+  6º ⚙️  python-imperative    | P95: 47004.9ms | Error: 0.00% | Throughput:   56.9 ev/s
+  7º ⚙️  kotlin-imperative    | P95: 50206.6ms | Error: 0.00% | Throughput:  111.6 ev/s
+  8º 🔄 python-rxpy          | P95: 146069.2ms | Error: 0.00% | Throughput:   63.2 ev/s
+
+📈 Scenario: xxlarge
+  🥇 🔄 kotlin-flow          | P95: 10531.6ms | Error: 0.00% | Throughput:  975.2 ev/s
+  🥈 🔄 java-reactor         | P95: 15071.4ms | Error: 0.29% | Throughput:  612.2 ev/s
+  🥉 ⚙️  java-imperative      | P95: 22006.5ms | Error: 97.18% | Throughput:  215.3 ev/s
+  4º 🔄 go-rxgo              | P95: 41448.5ms | Error: 0.00% | Throughput:   53.1 ev/s
+  5º ⚙️  kotlin-imperative    | P95: 52773.8ms | Error: 0.00% | Throughput:   96.3 ev/s
+  6º ⚙️  go-imperative        | P95: 64922.1ms | Error: 0.00% | Throughput:   42.0 ev/s
+  7º ⚙️  python-imperative    | P95: 102303.6ms | Error: 0.00% | Throughput:   58.3 ev/s
+  8º 🔄 python-rxpy          | P95: 177902.3ms | Error: 0.00% | Throughput:   58.3 ev/s
+
+
+5️⃣  STATISTICAL SUMMARY BY SERVICE
+--------------------------------------------------------------------------------
+                             latency_p95            ... throughput_mean error_rate
+                                    mean       std  ...            mean       mean
+paradigm   service                                  ...                           
+imperative go-imperative        25445.08  24605.04  ...           41.35       0.00
+           java-imperative      19952.46   3794.01  ...          133.09       0.64
+           kotlin-imperative    30727.46  20521.92  ...          137.87       0.00
+           python-imperative    61093.05  36783.07  ...           45.73       0.00
+reactive   go-rxgo              40554.66   1811.78  ...           33.26       0.00
+           java-reactor          6141.31   6699.47  ...          579.71       0.00
+           kotlin-flow           3497.52   4013.96  ...          680.81       0.00
+           python-rxpy          89788.32  68240.65  ...           37.33       0.00
+
+[8 rows x 5 columns]
+
+================================================================================
+

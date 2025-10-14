@@ -1,0 +1,42 @@
+{
+  "analysis_timestamp": "2025-10-14T12:38:28.338071",
+  "test_runs_count": 3,
+  "test_run_timestamps": [
+    "20251014_000512",
+    "20251014_035408",
+    "20251014_074450"
+  ],
+  "services": [
+    "go-imperative",
+    "go-rxgo",
+    "java-imperative",
+    "java-reactor",
+    "kotlin-flow",
+    "kotlin-imperative",
+    "python-imperative",
+    "python-rxpy"
+  ],
+  "scenarios": [
+    "large",
+    "medium",
+    "small",
+    "xlarge",
+    "xxlarge"
+  ],
+  "languages": [
+    "go",
+    "java",
+    "kotlin",
+    "python"
+  ],
+  "overall_throughput_ranking": {
+    "kotlin-flow": 566.566,
+    "java-reactor": 560.872,
+    "kotlin-imperative": 128.274,
+    "java-imperative": 124.452,
+    "go-imperative": 40.916000000000004,
+    "python-imperative": 40.08,
+    "python-rxpy": 35.35,
+    "go-rxgo": 32.67
+  }
+}
