@@ -13,8 +13,8 @@ import (
 )
 
 type Processor struct {
-	httpClient   *httpclient.HttpClient
-	concurrency  int
+	httpClient  *httpclient.HttpClient
+	concurrency int
 }
 
 func NewProcessor(httpClient *httpclient.HttpClient, concurrency int) *Processor {
@@ -31,9 +31,7 @@ func (p *Processor) Process(ctx context.Context, req *model.ProcessRequest) mode
 	items := make([]int, 0, req.Count)
 	for i := 1; i <= req.Count; i++ {
 		val := i * 2
-		if val%2 == 0 {
-			items = append(items, val)
-		}
+		items = append(items, val)
 	}
 
 	processedEvents := len(items)
@@ -45,19 +43,29 @@ func (p *Processor) Process(ctx context.Context, req *model.ProcessRequest) mode
 
 	// Channel for work items
 	workChan := make(chan int, p.concurrency)
-	
+
 	// WaitGroup for workers
 	var wg sync.WaitGroup
 
-	// Start worker goroutines
-	for i := 0; i < p.concurrency; i++ {
+	// Prepare URL once
+	url := util.AppendDelayParam(req.GetDownstreamUrl(), req.GetIoDelayMs())
+
+	// Start worker goroutines (fixed number)
+	workers := p.concurrency
+	if workers == 0 {
+		workers = 1 // Ensure at least 1 worker
+	}
+	if workers > processedEvents {
+		workers = processedEvents // Don't create more workers than work items
+	}
+
+	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for range workChan {
-				url := util.AppendDelayParam(req.GetDownstreamUrl(), req.GetIoDelayMs())
 				success := p.httpClient.CallWithRetry(ctx, url)
-				
+
 				if success {
 					externalCallsOk.Add(1)
 				} else {
@@ -97,4 +105,3 @@ func (p *Processor) Process(ctx context.Context, req *model.ProcessRequest) mode
 
 	return response
 }
-
