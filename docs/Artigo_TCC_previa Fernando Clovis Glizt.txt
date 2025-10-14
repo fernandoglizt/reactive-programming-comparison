@@ -1,0 +1,466 @@
+Revista de Engenharia e Tecnologia
+
+ISSN 2176-7270
+
+PROGRAMAÇÃO REATIVA: UM ESTUDO COMPARATIVO
+DE FERRAMENTAS E LINGUAGENS
+Fernando Clovis Glizt (UEPG) E-mail: fernandoglizt@gmail.com
+Prof. Dra. Maria Salete Marcon Gomes Vaz (UEPG) E-mail: salete@uepg.br
+Resumo: A crescente demanda por aplicações responsivas, escaláveis e capazes de processar grandes
+volumes de eventos em tempo real tem impulsionado a adoção da programação reativa como abordagem
+para construção de sistemas mais elásticos e eficientes. Neste contexto, realiza-se uma revisão bibliográfica
+dos conceitos, do estado da arte e das principais linguagens e frameworks reativos disponíveis. Em seguida,
+selecionam-se soluções consolidadas, com destaque para Java (Project Reactor), Go (RxGo), Kotlin
+(coroutines/Flow) e Python (RxPY), utilizadas em uma análise comparativa baseada em critérios objetivos,
+como desempenho sob alta carga, curva de aprendizado, complexidade da API e integração com
+ecossistemas existentes. Os resultados indicam que aplicações baseadas em programação reativa tendem a
+apresentar menor latência e melhor uso de recursos em cenários de alta concorrência, quando comparadas
+a abordagens imperativas tradicionais, validando as promessas de responsividade e escalabilidade do
+paradigma. Observam-se, entretanto, diferenças entre as ferramentas analisadas: as soluções em Java e
+Kotlin apresentaram os melhores resultados de throughput e tempo de resposta sob carga (seguidas de perto
+pela implementação em Go), ao passo que a solução em Python mostrou desempenho significativamente
+inferior. Ao interpretar os resultados e propor recomendações, o estudo contribui para decisões mais
+fundamentadas na escolha de ferramentas reativas, considerando demandas específicas de desempenho,
+escalabilidade e manutenibilidade.
+Palavras-chave: programação reativa; frameworks reativos; Project Reactor; RxGo; Kotlin Flow; RxPY;
+escalabilidade de sistemas.
+
+REACTIVE PROGRAMMING: A COMPARATIVE STUDY OF
+TOOLS AND LANGUAGES
+Abstract: The growing demand for responsive, scalable applications capable of processing large volumes
+of real-time events has driven the adoption of reactive programming as an approach to building more elastic
+and efficient systems. In this context, we conduct a literature review of the concepts, state of the art, and
+leading reactive languages and frameworks. We then select established solutions—highlighting Java
+(Project Reactor), Go (RxGo), Kotlin (coroutines/Flow), and Python (RxPY)—and use them in a
+comparative analysis based on objective criteria such as performance under high load, learning curve, API
+complexity, and integration with existing ecosystems. The results indicate that applications based on
+reactive programming tend to exhibit lower latency and better resource utilization in highly concurrent
+scenarios when compared to traditional imperative approaches, validating the paradigm’s promises of
+responsiveness and scalability. Differences among the tools are observed, however: the Java and Kotlin
+solutions delivered the best throughput and response times under load (closely followed by the Go
+implementation), whereas the Python solution showed significantly lower performance. By interpreting
+the results and proposing recommendations, this study supports more well-founded decisions when
+choosing reactive tools, considering specific demands for performance, scalability, and maintainability..
+Keywords: reactive programming; reactive frameworks; Project Reactor; RxGo; Kotlin Flow; RxPY;
+system scalability.
+
+1. Introdução
+
+O desenvolvimento de sistemas computacionais tem sido impulsionado, nas últimas
+décadas, pela crescente demanda por aplicações interativas, responsivas e capazes de
+processar grandes volumes de dados em tempo real. Nesse cenário, paradigmas de
+programação baseados em execução sequencial e bloqueante revelam-se limitados frente
+aos desafios impostos por ambientes concorrentes e assíncronos. Como alternativa a
+essas limitações, surge a programação reativa, paradigma orientado a fluxos de dados
+assíncronos e à propagação automática de mudanças de estado, permitindo reações 
+imediatas a eventos e favorecendo a construção de sistemas mais escaláveis (BONÉR et
+al., 2014).
+A consolidação do termo “reativo” foi amplamente impulsionada pela publicação do
+Manifesto Reativo (BONÉR et al., 2014), o qual propõe quatro princípios fundamentais
+para a construção de sistemas reativos: responsividade, resiliência, elasticidade e
+orientação a mensagens. Tais princípios orientam a concepção de sistemas capazes de
+responder prontamente a solicitações, manter estabilidade frente a falhas por meio de
+isolamento e recuperação, adaptar-se dinamicamente a variações de carga e adotar
+comunicação assíncrona e não bloqueante como padrão de interação.
+
+Diversos estudos, como o de Bainomugisha et al. (2013), exploraram os fundamentos
+conceituais da programação reativa, apresentando taxonomias e discutindo diferentes
+abordagens de implementação. Outros autores, como Meijer (2010) e Souza (2018),
+destacam a evolução de padrões como Observer e Iterator, elevando-os a um nível de
+abstração compatível com fluxos contínuos de eventos, com suporte à concorrência e
+propagação de mudanças em tempo real.
+A crescente adoção de soluções reativas por grandes empresas do setor de tecnologia
+reflete sua efetividade em cenários com exigência de baixa latência e alta escalabilidade,
+como aplicações web, serviços de streaming e sistemas multiusuário em tempo real
+(FERREIRA DE MATOS; ZUCHI, 2021). Um exemplo emblemático é a iniciativa da
+Netflix ao impulsionar a criação da biblioteca RxJava, considerada um marco no
+movimento Reactive Extensions (Rx), amplamente difundido em diversas linguagens de
+programação (NURKIEWICZ; CHRISTENSEN, 2016).
+
+Atualmente, o ecossistema de desenvolvimento reativo encontra-se consolidado,
+abrangendo desde soluções para back-end, como o Spring WebFlux no ecossistema Java,
+até frameworks voltados à construção de interfaces reativas no front-end, como o Svelte
+no desenvolvimento web. Essa diversidade de abordagens e tecnologias impõe desafios
+à engenharia de software, especialmente no processo de seleção de bibliotecas e
+frameworks adequados a diferentes contextos. Nesse cenário, é fundamental estabelecer
+parâmetros técnicos, contextuais e arquiteturais para orientar a escolha, além de adotar
+metodologias capazes de viabilizar comparações entre ferramentas implementadas em
+diferentes linguagens e modelos de execução.
+A motivação deste trabalho decorre da necessidade de subsidiar decisões sobre a adoção
+de soluções reativas com base em critérios objetivos e evidências técnicas. Embora os
+benefícios amplamente divulgados incluam melhor utilização de threads e maior
+throughput sob carga intensa (MOCHNIEJ; BADUROWICZ, 2023), persistem desafios
+relevantes, como o aumento da complexidade no desenvolvimento, a curva de
+aprendizado acentuada e os requisitos específicos de adaptação arquitetural (SOUZA,
+2018). Além disso, o desempenho e a aplicabilidade de cada solução variam conforme o
+contexto de uso e a linguagem empregada. Nesse cenário, impõe-se um estudo
+comparativo capaz de sistematizar esses fatores e orientar decisões.
+Este artigo tem como objetivo geral analisar o uso de bibliotecas e frameworks reativos
+em diferentes linguagens de programação, identificando soluções relevantes e
+promovendo comparações a partir de critérios como desempenho, usabilidade e
+compatibilidade com o ecossistema. Os objetivos específicos incluem: (a) contextualizar
+os fundamentos e o estado da arte da programação reativa na literatura e na indústria; (b)
+mapear e descrever as principais bibliotecas e frameworks utilizados em múltiplas
+linguagens, com destaque para suas características e aplicações típicas; (c) selecionar um
+subconjunto representativo dessas soluções, priorizando aquelas mais consolidadas ou
+promissoras, para fins de análise experimental; (d) definir e aplicar critérios objetivos de
+comparação, considerando métricas quantitativas (como throughput, uso de CPU e
+memória) e qualitativas (como curva de aprendizado e integração com o ecossistema); e
+(e) interpretar os resultados dessa comparação, apontando tendências, limitações e
+recomendações úteis para desenvolvedores e arquitetos de sistemas.
+
+2. Revisão da Literatura
+
+A programação reativa constitui um paradigma de desenvolvimento orientado ao
+tratamento de fluxos de dados assíncronos e à propagação automática de mudanças de
+estado à medida da atualização dos dados (BAINOMUGISHA et al., 2013). Ao contrário
+do modelo imperativo tradicional, no qual o código realiza consultas explícitas (pull) em
+busca de alterações, a abordagem reativa adota o modelo push, em que as fontes de dados
+notificam os assinantes assim que eventos ocorrem, conforme os princípios do padrão
+Observer (CHRISTENSEN; HUSAIN, 2013). Essa abordagem declarativa favorece a
+composição de operações assíncronas complexas por meio de abstrações de alto nível,
+como observables e operadores funcionais, permitindo transformar, filtrar e combinar
+fluxos de eventos em tempo real.
+De acordo com Christensen e Husain (2013), um observable pode ser compreendido
+como o equivalente assíncrono de um iterable, invertendo-se o controle de fluxo: em vez
+de o consumidor solicitar dados, é o produtor quem os envia conforme disponibilidade.
+Essa inversão confere maior flexibilidade ao sistema e reduz bloqueios desnecessários
+em ambientes altamente concorrentes.
+
+Bainomugisha et al. (2013) realizaram uma análise abrangente das abordagens reativas
+implementadas em diferentes linguagens, propondo uma taxonomia estruturada em torno
+de eixos como representação de valores ao longo do tempo, modelo de avaliação (push
+ou pull), tratamento de inconsistências (glitch avoidance) e suporte à distribuição.
+Embora a disseminação da programação reativa seja mais recente em ambientes
+produtivos, suas raízes remontam ao desenvolvimento do conceito de Functional
+Reactive Programming (FRP), em linguagens como Haskell e Scheme. Inicialmente
+aplicado a interfaces gráficas e animações, o paradigma evoluiu ao longo do tempo, sendo
+incorporado a linguagens mainstream por meio de soluções híbridas com características
+reativas integradas a modelos imperativos e orientados a objetos.
+Um marco relevante para a consolidação da abordagem reativa foi o surgimento do
+projeto ReactiveX (Reactive Extensions), desenvolvido pela Microsoft em 2009 no
+contexto da plataforma .NET, sob a liderança de Erik Meijer. O ReactiveX introduziu
+uma API unificada para manipulação de fluxos de eventos assíncronos, combinando
+observables com operadores derivados do LINQ (Language Integrated Query), o que
+facilitou sua integração ao ecossistema .NET. Posteriormente, essa abordagem foi
+adaptada para diversas linguagens, originando uma família robusta de bibliotecas com
+fundamentos conceituais comuns, tais como: RxJava (Java), RxJS (JavaScript), Rx.NET
+(C#), RxCpp (C++), RxPY (Python), RxGo (Go), RxPHP (PHP) e RxSwift (Swift).
+Conforme sua documentação oficial, o ReactiveX combina elementos do padrão
+Observer, do padrão Iterator e da programação funcional, oferecendo uma abordagem
+multiplataforma para manipulação concorrente de sequências assíncronas de eventos.
+Paralelamente à evolução do ReactiveX, foi desenvolvida entre 2013 e 2015 a
+especificação Reactive Streams, iniciativa conjunta de engenheiros da Netflix, Pivotal
+(Spring) e Lightbend (Akka/Scala). Seu principal objetivo consistia em padronizar um
+conjunto mínimo de interfaces e regras para o processamento assíncrono de fluxos com
+suporte a backpressure não bloqueante, assegurando interoperabilidade entre diferentes
+bibliotecas. O conceito de backpressure busca evitar a sobrecarga dos consumidores por
+produtores mais rápidos, equilibrando a demanda e a velocidade de processamento.
+
+A versão 1.0.0 da especificação foi lançada em 2015 e incorporada por bibliotecas como
+Akka Streams, RxJava, Project Reactor, Vert.x e Mutiny. Em 2017, os princípios do
+Reactive Streams foram integrados à biblioteca padrão do Java por meio da Flow API
+(Java 9, JEP 266), além de influenciar diretamente a evolução da plataforma .NET.
+Mesmo ecossistemas com fundamentos distintos, como Erlang e Elixir, adotaram os
+princípios do modelo reativo: o projeto GenStage, por exemplo, foi criado para
+implementar pipelines com suporte a backpressure, sendo seus autores explícitos ao
+reconhecerem a influência direta do Reactive Streams e do Akka (VALIM, 2016).
+A consolidação desses conceitos em bibliotecas amplamente adotadas reforça a
+relevância da programação reativa como abordagem estratégica para o desenvolvimento
+de sistemas contemporâneos, especialmente em contextos com exigência de
+processamento assíncrono, alta concorrência e escalabilidade eficiente.
+
+3. Materiais e Métodos
+
+Este artigo adota uma abordagem combinando revisão bibliográfica e avaliação
+experimental para comparar ferramentas reativas disponíveis em quatro linguagens –
+Java, Go, Kotlin e Python. Escolheram-se essas linguagens por representarem
+ecossistemas distintos (Java com forte presença corporativa, Kotlin como evolução
+moderna na JVM, Go focado em concorrência leve, e Python amplamente utilizado em
+múltiplos domínios) e por disporem de bibliotecas reativas consagradas (Project Reactor
+para Java, RxGo para Go, coroutines/Flow para Kotlin e RxPY para Python) que refletem
+diversos paradigmas de programação assíncrona e orientação a fluxos. A revisão da
+literatura focou em identificar as características teóricas e práticas de cada ferramenta:
+suas vantagens, limitações e cenários típicos de uso.
+
+Foram definidos como principais critérios comparativos: desempenho (taxa de
+throughput e latência sob alto volume de eventos), uso de recursos (memória e CPU em
+execução não bloqueante), facilidade de integração (suporte a frameworks e maturidade
+do ecossistema) e curva de aprendizado (nível de dificuldade para dominar o paradigma
+reativo). Esses critérios refletem preocupações recorrentes em sistemas reativos – por
+exemplo, o site oficial do Project Reactor destaca a capacidade de sustentar “dezenas de
+milhões de mensagens por segundo” com baixa pegada de memória, enquanto diversos
+autores alertam que o novo paradigma possui curva de aprendizado acentuada (Souza,
+2018).
+Na etapa experimental, implementou-se um microserviço equivalente em cada uma das
+quatro linguagens selecionadas, utilizando as bibliotecas reativas mencionadas. Cada
+microserviço foi submetido a testes de carga padronizados para medir throughput
+(requisições/eventos processados por segundo), latência de resposta sob concorrência
+elevada, utilização de CPU e memória, bem como avaliar o esforço de desenvolvimento
+necessário. As implementações seguiam a mesma lógica de processamento de eventos
+em lote, simulando um cenário de alto throughput. Os resultados coletados permitiram
+comparar empiricamente as ferramentas, complementando os achados teóricos da
+revisão. A análise considerou tanto os dados quantitativos obtidos nos testes quanto
+aspectos qualitativos reportados na literatura, possibilitando uma visão abrangente de
+pontos fortes e fracos de cada solução.
+
+Os experimentos foram executados na Google Cloud Platform (GCP), utilizando o Cloud
+Run (fully managed) para hospedar cada microserviço como um container independente,
+com escala automática e cobrança orientada a uso. As imagens foram publicadas no
+Artifact Registry e implantadas na região us-central1. Cada serviço foi configurado com
+1 vCPU e memória 512 MB, mantendo conexões HTTP/1.1 e máximo de 250 requests
+simultâneos por instância. Métricas e logs foram coletados via Cloud Monitoring e Cloud
+Logging, respectivamente, permitindo análise de consumo de CPU/memória e latências
+p50/p95/p99.
+
+O código-fonte completo das implementações, os Dockerfiles, os manifests de
+implantação no Cloud Run e os scripts de teste de carga estão disponíveis em: Github
+(https://github.com/fernandoglizt/reactive-programming-comparison). O repositório
+contém: (a) instruções de build e execução local via Docker; (b) roteiro de implantação
+em Cloud Run (com variáveis de projeto/região); (c) scripts de geração de carga e
+coleta/exportação de métricas; (d) a tag/commit correspondente aos resultados reportados
+neste artigo, garantindo reprodutibilidade.
+
+4. Resultados e Discussão
+
+4.1 Java com Project Reactor
+
+O Project Reactor é uma biblioteca reativa de quarta geração, baseada na especificação
+Reactive Streams. Projetado para ambientes assíncronos e de alta concorrência na Java
+Virtual Machine (JVM), o Reactor fornece dois tipos principais: Mono (representa um
+único valor ou ausência dele) e Flux (representa uma sequência de múltiplos valores). A
+biblioteca integra-se nativamente ao ecossistema Spring, via Spring WebFlux, permitindo
+a criação de APIs REST reativas.
+A documentação oficial destaca recursos como gerenciamento de demanda eficiente
+(backpressure), execução assíncrona com controle de concorrência e suporte a alto
+throughput com baixo consumo de memória (VMWARE, 2025). Tais características
+tornam o Reactor adequado a sistemas intensivos em I/O. Contudo, o uso da biblioteca
+exige modelar toda a lógica de negócio como fluxos reativos, elevando a complexidade
+do desenvolvimento e aumentando o consumo de memória em razão do armazenamento
+de operadores intermediários. A curva de aprendizado tende a ser mais íngreme para
+desenvolvedores sem familiaridade com o paradigma funcional ou reativo.
+Nos testes realizados neste estudo, o microserviço implementado com Project Reactor
+alcançou a maior vazão de eventos entre as quatro soluções analisadas, mantendo baixa
+latência mesmo sob carga intensa. Esse resultado confirma as expectativas de
+desempenho elevado na plataforma JVM (Mochniej; Badurowicz, 2023) e destaca a
+maturidade da implementação reativa em Java. Por outro lado, observou-se um consumo
+de memória considerável na aplicação em Reactor, atribuível à sobrecarga da JVM e às
+estruturas de dados adicionais usadas para gerenciar os fluxos – um fator a ser
+considerado em ambientes com restrições de memória.
+
+4.2 Go com RxGo
+
+A biblioteca RxGo implementa os conceitos do ReactiveX no ecossistema da Linguagem
+Go, utilizando construtores como goroutines e channels, para compor pipelines reativos.
+Cada operador corresponde a uma função independente, capaz de ser executada de forma
+concorrente e encadeada por canais de comunicação.
+
+A estrutura da biblioteca preserva as convenções e práticas próprias da Linguagem Go,
+favorecendo integração com aplicações concorrentes de forma natural. Destacam-se
+como pontos positivos a expressividade declarativa, a capacidade de composição de
+fluxos e o uso eficiente dos recursos da linguagem. Por outro lado, limitações incluem
+menor maturidade da biblioteca, documentação ainda em expansão e menor penetração
+no ecossistema produtivo. Adicionalmente, a ausência de generics no Go forçou o uso de
+wrappers, impactando a ergonomia da API. Com a introdução dos generics no Go, futuras
+versões da RxGo prometem melhorias nesse aspecto.
+Nos experimentos de desempenho, a implementação em Go/RxGo apresentou throughput
+elevado, porém ligeiramente inferior ao obtido pela solução em Java/Reactor. A latência
+das respostas em Go manteve-se baixa e estável na maioria dos cenários de carga, embora
+em picos extremos tenha sido um pouco maior que a das contrapartes em Java e Kotlin.
+Em termos de uso de recursos, o serviço reativo em Go mostrou-se eficiente: o consumo
+de memória foi o mais baixo entre as quatro implementações, reflexo do gerenciamento
+enxuto de goroutines e da ausência de uma máquina virtual pesada. O uso de CPU
+permaneceu próximo ao ótimo, apesar de certa sobrecarga no encadeamento de múltiplas
+goroutines por evento. No geral, o RxGo provê um bom equilíbrio entre performance e
+simplicidade de implantação, mas seu menor ecossistema e conjunto de operadores em
+relação ao Reactor podem implicar esforços adicionais de desenvolvimento em aplicações
+complexas.
+
+4.3 Kotlin com Coroutines e Flow
+
+Em Kotlin, a programação reativa pode ser implementada por meio das coroutines
+nativas, em conjunto com a API Flow. Coroutines permitem escrita assíncrona com estilo
+imperativo, enquanto Flow oferece uma abstração de stream reativo, com operadores
+declarativos e suporte nativo a backpressure.
+
+A API Flow é simples, unificada e extensível. Operadores como map, filter, collect e
+flatMapConcat permitem composições concisas, aproveitando suspensões automáticas e
+contexto de execução preservado (JETBRAINS, 2025). O uso de Flow é incentivado por
+frameworks amplamente utilizados, incluindo o Spring WebFlux, com suporte a
+controladores baseados em coroutines e retornos do tipo Flow. As principais limitações
+concentram-se na relativa imaturidade do ecossistema e na menor disponibilidade de
+operadores prontos em comparação com bibliotecas como RxJava. Ainda assim, o
+modelo híbrido de Kotlin, ao possibilitar adoção gradual do reativo com baixo impacto
+no estilo imperativo, favorece desenvolvedores já familiarizados com Java ou Kotlin em
+ambientes corporativos.
+No cenário experimental comparativo, a solução reativa em Kotlin (coroutines + Flow)
+obteve desempenho praticamente equivalente ao do Project Reactor. O microserviço
+escrito em Kotlin alcançou throughput no mesmo patamar do Java, com latências
+igualmente baixas, demonstrando que as corrotinas podem atingir um nível de
+performance similar ao modelo reativo tradicional na JVM. Esse achado reforça as
+observações da literatura de que o overhead introduzido pelo Flow é mínimo em relação
+ao RxJava (Dimitrov, 2023). Em termos de recursos, o uso de CPU e memória do serviço
+Kotlin mostrou-se semelhante ao do Java/Reactor, uma vez que ambas as soluções
+compartilham da infraestrutura da JVM (coletor de lixo, threads do sistema operacional,
+etc.). Entretanto, o Kotlin apresentou a vantagem de uma implementação mais concisa e
+integrada à linguagem, refletindo-se em um desenvolvimento ligeiramente mais ágil e
+em código mais fácil de manter. Essa combinação de alta performance com código enxuto
+indica que, para projetos já inseridos no ecossistema Kotlin, a adoção de Flow pode
+oferecer ganhos imediatos de produtividade sem comprometer requisitos de
+escalabilidade.
+
+4.4 Python com RxPY
+
+O RxPY é a implementação em Python da família ReactiveX, oferecendo uma coleção de
+operadores para manipulação declarativa de fluxos de dados assíncronos e orientados a
+eventos. A API permite encadeamento fluido de transformações, filtragens e manipulação
+de erros.
+
+Apesar da versatilidade, o RxPY enfrenta limitações estruturais impostas pela própria
+Linguagem Python. O Global Interpreter Lock (GIL) restringe a execução paralela em
+múltiplas threads, comprometendo o desempenho em cenários CPU-bound. Além disso,
+embora exista compatibilidade parcial com asyncio, a integração com coroutines nativas
+ainda é limitada, dificultando a composição com bibliotecas assíncronas da linguagem.
+
+Outro aspecto relevante refere-se à maturidade do ecossistema. O RxPY possui menos
+recursos, exemplos e bibliotecas complementares em comparação com soluções
+equivalentes desenvolvidas em linguagens compiladas. Apesar disso, continua sendo
+uma alternativa para aplicações I/O-intensivas, como sistemas baseados em eventos,
+GUIs reativos e fluxos contínuos de dados, nos quais o paralelismo restrito do Python
+não representa um gargalo crítico.
+Nos testes comparativos deste estudo, conforme antecipado pela literatura, o serviço
+reativo implementado com RxPY apresentou desempenho significativamente inferior
+aos demais. O throughput atingido pela aplicação em Python foi da ordem de magnitude
+de 5 a 10 vezes menor que o observado nas implementações em Java, Kotlin e Go, com
+a latência média aumentando substancialmente à medida que a carga concorrente crescia.
+O efeito do GIL ficou evidente: o uso de CPU pela aplicação Python não ultrapassou um
+núcleo efetivo durante os testes, criando um gargalo de processamento em cenários CPUbound. Em termos de memória, a sobrecarga do interpretador e dos objetos Python
+resultou em um consumo moderado, porém a ineficiência na utilização de múltiplos
+núcleos torna o RxPY pouco adequado para cenários de alta concorrência e grande
+volume de eventos. Em suma, embora o RxPY possibilite trazer o paradigma reativo para
+o ecossistema Python, os experimentos confirmam que suas aplicações práticas ficam
+limitadas a casos específicos – por exemplo, orquestração de eventos I/O ou protótipos
+– nos quais a simplicidade da linguagem é mais importante que a performance, não sendo
+recomendada sua adoção para sistemas de missão crítica com demandas intensivas de
+desempenho.
+
+5. Conclusão
+
+Este estudo comparativo demonstra que todas as bibliotecas analisadas buscam
+concretizar os princípios de responsividade, resiliência, elasticidade e orientação a
+mensagens definidos no Manifesto Reativo (Bonér et al., 2014). Observa-se, entretanto,
+que o contexto da linguagem e da plataforma de execução influencia fortemente o
+comportamento e os trade-offs de cada solução. Os testes confirmaram que aplicações
+reativas, de forma geral, obtêm vantagens de latência e escalabilidade sob alta carga em
+relação a abordagens imperativas, em concordância com resultados reportados na
+literatura (Mochniej; Badurowicz, 2023). Por outro lado, a análise evidenciou diferenças
+marcantes de maturidade, desempenho e usabilidade entre as ferramentas avaliadas:
+·
+
+·
+
+Project Reactor (Java) apresenta grande maturidade e forte suporte corporativo,
+confirmando um desempenho robusto e alto throughput em produção; contudo,
+impõe abstrações de fluxo que elevam a complexidade e a curva de aprendizado
+para desenvolvedores (Souza, 2018).
+RxGo (Go) explora os mecanismos nativos de concorrência do Go (goroutines e
+channels), garantindo integração com o estilo idiomático da linguagem;
+entretanto, carece de um ecossistema tão maduro – há menos operadores prontos
+e documentação menos extensa – o que pode limitar sua adoção e exigir esforços
+adicionais do desenvolvedor (ReactiveX, 2025).
+Kotlin Flow alia desempenho competitivo a uma sintaxe mais enxuta, favorecendo
+a adoção gradual em projetos que já utilizam corrotinas e Kotlin. Nos cenários
+avaliados, apresentou performance comparável à do Reactor com menor
+complexidade de código, o que o torna uma alternativa atraente no ecossistema
+JVM (Deleuze, 2019; Dimitrov, 2023).
+RxPY (Python) disponibiliza o paradigma reativo no contexto Python, porém o
+GIL e a menor robustez do ecossistema reduzem significativamente os ganhos em
+cenários de alta concorrência, fazendo com que seu uso seja mais apropriado para
+cargas I/O-bound ou aplicações menos críticas (Ajitsaria, 2019).
+
+Com base nos resultados obtidos e na literatura consultada, é possível formular
+recomendações práticas. Para aplicações que demandam máxima performance e
+escalabilidade sob carga extrema – especialmente em ambientes corporativos robustos –
+a combinação Java + Project Reactor se destaca como opção sólida, desde que a equipe
+esteja preparada para lidar com a complexidade adicional do paradigma reativo. Se a
+prioridade do projeto for minimizar overhead e aproveitar uma concorrência leve e
+eficiente com implantação simples, e caso o domínio seja propício ao ecossistema Go, a
+solução em RxGo pode ser considerada, embora ainda apresente menor maturidade e
+suporte comunitário em comparação às alternativas na JVM. Já o Kotlin com corrotinas
+e Flow provou ser um meio-termo promissor no ecossistema Java: ele oferece
+desempenho próximo ao do Reactor com uma API mais simples, sendo ideal para equipes
+que já utilizam Kotlin e desejam incorporar reatividade de forma incremental, sem grande
+curva de aprendizado. Por fim, o RxPY – apesar de trazer os conceitos reativos para o
+mundo Python – deve ser usado com cautela em sistemas de alta demanda de
+desempenho; ele tende a se adequar melhor a casos específicos (como scripts de
+integração, protótipos ou aplicações principalmente limitadas por I/O), não sendo
+recomendado para serviços críticos onde a taxa de eventos e a concorrência são elevadas.
+Em suma, a escolha da ferramenta reativa mais adequada deve considerar não apenas
+métricas de throughput e latência, mas também o custo de aprendizado e a integração
+com o ecossistema existente. Cada linguagem traz consigo vantagens e limitações
+inerentes: o Java/Reactor oferece o pico de desempenho e um ambiente consolidado, ao
+preço de maior complexidade; o Go/RxGo entrega leveza e eficiência, mas carece de
+recursos mais sofisticados; o Kotlin/Flow equilibra alta performance com simplicidade
+de código dentro da plataforma JVM; e o Python/RxPY proporciona acessibilidade do
+paradigma, porém esbarra nas restrições de sua runtime. Os desenvolvedores e arquitetos
+devem, portanto, alinhar os benefícios da reatividade aos objetivos e restrições de cada
+projeto, tirando proveito do paradigma reativo onde este mostrar-se mais vantajoso e
+consciente dos trade-offs que cada tecnologia impõe.
+Referências
+
+AJITSARIA, Abhinav. What is the Python Global Interpreter Lock (GIL)? Real Python,
+2019. Disponível em: https://realpython.com/python-gil/. Acesso em: 18 jun. 2025.
+BAINOMUGISHA, E. et al. A survey on reactive programming. ACM Computing
+Surveys, v. 45, n. 4, art. 52, 2013.
+BONÉR, Jonas et al. The Reactive Manifesto. v. 2.0, 2014. Disponível em:
+https://www.reactivemanifesto.org/. Acesso em: 26 jun. 2025.
+
+CHRISTENSEN, Ben; HUSAIN, Jafar. Reactive programming in the Netflix API with
+RxJava.
+Netflix
+Tech
+Blog,
+15
+ago.
+2013.
+Disponível
+em:
+https://netflixtechblog.com/reactive-programming-in-the-netflix-api-with-rxjava8c3e5fe5f6a#.uhzkmhh5p. Acesso em: 26 jun. 2025.
+DELEUZE, Sébastien. Going reactive with Spring, Coroutines and Kotlin Flow. Spring
+Blog, 12 abr. 2019. Disponível em: https://spring.io/blog/2019/04/12/going-reactivewith-spring-coroutines-and-kotlin-flow. Acesso em: 19 jun. 2025.
+
+DIMITROV, Ivan K. Migrating from RxJava to Kotlin Coroutines: a technical
+perspective.
+Medium,
+2023.
+Disponível
+em:
+https://medium.com/@ivan.k.dimitrov21/migrating-from-rxjava-to-kotlin-coroutines-atechnical-perspective-d554897723f3. Acesso em: 19 jun. 2025.
+FERREIRA DE MATOS, E.; ZUCHI, J. D. Um estudo sobre programação reativa.
+Revista Interface Tecnológica, v. 18, n. 2, p. 219–228, 2021.
+JETBRAINS. Asynchronous Flow. Kotlin Documentation, 2025. Disponível em:
+https://kotlinlang.org/docs/flow.html. Acesso em: 03 jul. 2025.
+
+MEIJER, Erik. Reactive extensions (Rx): curing your asynchronous programming blues.
+In: Proceedings of the ACM Conference on CUFP, 2010.
+
+MOCHNIEJ, K.; BADUROWICZ, M. Performance comparison of microservices written
+using reactive and imperative approaches. Journal of Computer Sciences Institute, v. 28,
+p. 242–247, 2023.
+NURKIEWICZ, T.; CHRISTENSEN, B. Reactive programming with RxJava: creating
+asynchronous, event-based applications. Sebastopol: O’Reilly Media, 2016.
+
+REACTIVEX. RxGo – Reactive Extensions for Go. GitHub, 2025. Disponível em:
+https://github.com/ReactiveX/RxGo. Acesso em: 19 jun. 2025.
+
+REACTIVEX. ReactiveX for Python (RxPY) – Documentation. 2025. Disponível em:
+https://rxpy.readthedocs.io/. Acesso em: 19 jun. 2025.
+
+SOUZA, E. F. ReactiveX – transformando sua linguagem favorita. Medium (Training
+Center), 2018. Disponível em: https://medium.com/trainingcenter/reactivextransformando-sua-linguagem-favorita-fb885ed6d898. Acesso em: 17 maio 2025.
+
+VALIM, José. Announcing GenStage. Blog oficial Elixir, 14 jul. 2016. Disponível em:
+https://elixir-lang.org/blog/2016/07/14/announcing-genstage/. Acesso em: 05 jun. 2025.
+
+VMWARE. Project Reactor Reference Guide. 2025. Disponível
+https://projectreactor.io/docs/core/release/reference/. Acesso em: 18 maio 2025.
