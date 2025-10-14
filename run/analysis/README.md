@@ -52,6 +52,35 @@ python3 analyze-gcp-metrics.py ./metrics/TIMESTAMP/
 - `metrics_analysis.json` - Dados estruturados das métricas analisadas
 - `METRICS_REPORT.txt` - Relatório formatado com rankings e estatísticas
 
+### `analyze-multiple-results.py`
+
+Script Python que analisa múltiplos conjuntos de resultados para gerar análises estatísticas e médias.
+
+**Funcionalidades:**
+- Carrega múltiplos diretórios de resultados de testes
+- Calcula médias, desvios padrão e estatísticas de throughput, latência e taxa de erro
+- Gera comparações estatísticas entre diferentes execuções
+- Identifica outliers e variações de performance
+- Exporta análise consolidada com dados estatísticos
+
+**Uso:**
+```bash
+# Analisar múltiplos resultados específicos
+python3 analyze-multiple-results.py \
+  ./results/20251013_123456 \
+  ./results/20251013_234567 \
+  ./results/20251013_345678
+
+# Ou analisar todos os diretórios timestamped em uma pasta
+python3 analyze-multiple-results.py ./results/
+```
+
+**Saídas geradas:**
+- `multiple_analysis_TIMESTAMP/` - Diretório com análise consolidada
+  - `averaged_summary.csv` - Médias e estatísticas de todas as execuções
+  - `MULTIPLE_RESULTS_REPORT.txt` - Relatório comparativo detalhado
+  - `analysis_data.json` - Dados estruturados para análise posterior
+
 ### `requirements.txt`
 
 Dependências Python necessárias para executar os scripts de análise:
@@ -112,6 +141,7 @@ cd run/local
 
 ## Uso com Testes GCP
 
+### Execução Única
 ```bash
 ./run/gcp/run-load-tests.sh
 
@@ -121,11 +151,26 @@ cd run/local
 # Coletar e analisar métricas do Cloud Monitoring:
 ./run/gcp/collect-metrics.sh "START_TIME" "END_TIME"
 python3 ./run/analysis/analyze-gcp-metrics.py ./metrics/TIMESTAMP/
-
-# Resultados das métricas salvos automaticamente em:
-# ./results/TIMESTAMP/metrics_analysis.json
-# ./results/TIMESTAMP/METRICS_REPORT.txt
 ```
+
+### Execução em Lote (Bulk Testing)
+```bash
+# Executar múltiplas baterias
+./run/gcp/run-bulk-tests.sh 3
+
+# Analisar todos os resultados gerados
+python3 ./run/analysis/analyze-multiple-results.py \
+  ./results/20251013_123456 \
+  ./results/20251013_234567 \
+  ./results/20251013_345678
+
+# Resultados consolidados salvos em:
+# ./results/multiple_analysis_TIMESTAMP/
+```
+
+### Resultados das Métricas
+- `./results/TIMESTAMP/metrics_analysis.json`
+- `./results/TIMESTAMP/METRICS_REPORT.txt`
 
 ## Processamento Manual
 

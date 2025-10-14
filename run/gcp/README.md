@@ -62,16 +62,31 @@ sudo apt-get install k6
 brew install k6
 ```
 
-Executar os testes:
+#### Executar Testes Únicos
 
 ```bash
 # Executar suite completa de testes (todos os serviços, todos os cenários)
 ./run/gcp/run-load-tests.sh
 ```
 
+#### Executar Testes em Lote (Bulk Testing)
+
+Para obter resultados mais confiáveis através de múltiplas execuções:
+
+```bash
+# Executar 3 baterias completas (padrão)
+./run/gcp/run-bulk-tests.sh
+
+# Executar número específico de baterias
+./run/gcp/run-bulk-tests.sh 5
+```
+
 Isso irá:
 - Testar 8 serviços (4 reativos + 4 imperativos)
 - Executar 5 cenários (small, medium, large, xlarge, xxlarge)
+- **Bulk testing**: Executar múltiplas baterias sequencialmente
+- Gerar logs detalhados para cada execução
+- Salvar resultados em diretórios separados por timestamp
 - Salvar resultados em `./results/TIMESTAMP/`
 - Gerar análise comparativa
 
@@ -95,8 +110,14 @@ python3 ./run/analysis/analyze-gcp-metrics.py ./metrics/TIMESTAMP/
 # Instalar dependências Python
 pip install -r run/analysis/requirements.txt
 
-# Processar resultados do K6
+# Processar resultados do K6 (execução única)
 python3 run/analysis/process-results.py ./results/TIMESTAMP/
+
+# Analisar múltiplos resultados (após bulk testing)
+python3 run/analysis/analyze-multiple-results.py \
+  ./results/20251013_123456 \
+  ./results/20251013_234567 \
+  ./results/20251013_345678
 ```
 
 ## Configuração
@@ -233,11 +254,30 @@ Se atingir limites de quota:
 1. Vá para GCP Console → IAM & Admin → Quotas
 2. Solicite aumento para CPU/Memória/Instâncias do Cloud Run
 
+## Scripts Disponíveis
+
+### Scripts de Deployment
+- **`setup-gcp.sh`** - Configuração inicial do GCP (APIs, Artifact Registry)
+- **`build-and-push.sh`** - Build e push de todas as imagens Docker
+- **`deploy.sh`** - Deploy de todos os serviços no Cloud Run
+- **`check-health.sh`** - Verificação de saúde de todos os serviços
+
+### Scripts de Testes
+- **`run-load-tests.sh`** - Execução de uma bateria completa de testes K6
+- **`run-bulk-tests.sh`** - Execução de múltiplas baterias para análise estatística
+- **`run-complete-test-suite.sh`** - Suite completa (testes + métricas + análise)
+
+### Scripts de Análise
+- **`collect-metrics.sh`** - Coleta métricas do Cloud Monitoring
+- **`../analysis/process-results.py`** - Processamento de resultados K6
+- **`../analysis/analyze-gcp-metrics.py`** - Análise de métricas do Cloud Monitoring
+- **`../analysis/analyze-multiple-results.py`** - Análise estatística de múltiplos resultados
+
 ## Boas Práticas
 
 1. **Warm-up**: Sempre faça warm-up dos serviços antes dos testes formais (o script faz isso automaticamente)
 2. **Cooldown**: Aguarde entre testes para evitar interferência (o script inclui 30s de cooldown)
-3. **Execuções Múltiplas**: Execute os testes múltiplas vezes (3-5) para validade estatística
+3. **Execuções Múltiplas**: Execute os testes múltiplas vezes (3-5) para validade estatística usando `run-bulk-tests.sh`
 4. **Timing Consistente**: Execute todos os testes na mesma janela de tempo para minimizar variabilidade externa
 5. **Monitorar Custos**: Verifique o faturamento do GCP regularmente durante os testes
 
